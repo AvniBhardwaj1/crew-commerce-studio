@@ -470,9 +470,11 @@ async function loadDigestStatus() {
   const badge = byId("digest-status-badge");
   try {
     const digest = await api("/api/digest/status");
-    badge.textContent = digest.enabled ? "Configured" : "Not configured";
+    badge.textContent = digest.enabled ? "Scheduled" : "Temporarily paused";
     badge.classList.toggle("is-ready", digest.enabled);
-    byId("digest-schedule").textContent = digest.schedule;
+    byId("digest-schedule").textContent = digest.enabled
+      ? digest.schedule
+      : "Morning email delivery is paused while the cron job is restored.";
     const list = byId("digest-preview-list");
     list.replaceChildren();
     digest.preview.forEach((item) => {
@@ -480,9 +482,9 @@ async function loadDigestStatus() {
       line.textContent = item;
       list.append(line);
     });
-    byId("digest-note").textContent = digest.recipient_configured
+    byId("digest-note").textContent = digest.enabled
       ? "The recipient is configured privately on the server; the address is not shown here."
-      : "Set the recipient privately on the server. This preview never accepts an address or sends mail from the browser.";
+      : "We're working to restore the schedule. This preview never sends email.";
   } catch {
     badge.textContent = "Status unavailable";
     badge.classList.remove("is-ready");
@@ -869,9 +871,11 @@ async function loadDigestStatus() {
   const badge = byId("digest-status-badge");
   try {
     const digest = await api("/api/digest/status");
-    badge.textContent = digest.enabled ? "Configured" : "Not configured";
+    badge.textContent = digest.enabled ? "Scheduled" : "Temporarily paused";
     badge.classList.toggle("is-ready", digest.enabled);
-    byId("digest-schedule").textContent = digest.schedule;
+    byId("digest-schedule").textContent = digest.enabled
+      ? digest.schedule
+      : "Morning email delivery is paused while the cron job is restored.";
     const list = byId("digest-preview-list");
     list.replaceChildren();
     digest.preview.forEach((item) => {
@@ -879,9 +883,9 @@ async function loadDigestStatus() {
       line.textContent = item;
       list.append(line);
     });
-    byId("digest-note").textContent = digest.recipient_configured
+    byId("digest-note").textContent = digest.enabled
       ? "The recipient is configured privately on the server; the address is not shown here."
-      : "Set the recipient privately on the server. This preview never accepts an address or sends mail from the browser.";
+      : "We're working to restore the schedule. This preview never sends email.";
   } catch {
     badge.textContent = "Status unavailable";
     badge.classList.remove("is-ready");

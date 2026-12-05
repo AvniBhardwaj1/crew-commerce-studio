@@ -1,49 +1,83 @@
 # CrewCommerce Studio
 
-CrewCommerce Studio is a human-in-the-loop e-commerce operations workbench where specialized CrewAI agents turn supplied product and market evidence into reviewable briefs.
+A human-in-the-loop e-commerce workbench that turns supplied product and market evidence into reviewable briefs with specialist AI agents.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-## Features
+## What it does
 
-- **Multi-agent workflows:** product launches, pricing reviews, review analysis, campaign planning, and competitor briefs.
-- **Live orchestration:** real CrewAI lifecycle and text events stream to the browser over Server-Sent Events.
-- **Evidence-first review:** a CrewAI Flow can request one targeted copy revision; unsupported claims are flagged for a human.
-- **Useful run telemetry:** per-agent latency, token usage, optional cost estimates, and guardrail results.
-- **Privacy by design:** full run content is kept in the current browser's `localStorage`; the server retains only aggregate, content-free metrics.
-- **Safe sharing:** markdown export, sample scenarios, and a fixed-recipient morning digest; visitors cannot trigger arbitrary emails.
+- Runs five focused workflows for product launches, pricing, reviews, campaigns, and competitor briefs.
+- Streams real CrewAI handoffs, with one targeted revision when a claim needs attention.
+- Keeps recommendations advisory: no live-site scraping, price changes, or campaign publishing.
 
-Agents do not browse or verify live pages. Results are advisory: the application does not connect to a store, change prices, or publish campaigns.
+## Tech stack
 
-## Demo walkthrough
+| Technology | Role |
+|---|---|
+| **Python + FastAPI** | Serves the app and API, validates requests, and applies security limits. |
+| **CrewAI + Flows** | Assigns specialist roles, manages handoffs, and controls the single revision pass. |
+| **LiteLLM + Gemini** | Connects CrewAI to the configured LLM; API credentials remain server-side. |
+| **HTML, CSS, JavaScript** | Builds the interface, workflow forms, live pipeline, and result display. |
+| **Server-Sent Events (SSE)** | Streams actual agent lifecycle and text updates to the browser. |
+| **Browser `localStorage`** | Keeps each visitor's last 10 runs in their own browser profile. |
+| **Redis (production)** | Shares quotas and encrypted, content-free run metrics across app instances. |
+| **GitHub Actions + email provider** | Runs the aggregate digest; the cron job is disrupted for now while delivery is restored. |
 
-These screenshots were captured from the running local app. The sample scenario is filled in but was not submitted; no LLM run was made during capture.
+## Architecture
 
-### 1. Overview dashboard — live counts, quota, and guardrail status
+```mermaid
+flowchart LR
+  subgraph Browser["Visitor browser"]
+    UI["HTML / CSS / JavaScript UI"]
+    History["localStorage<br/>last 10 runs"]
+  end
 
-![CrewCommerce Studio overview dashboard](docs/screenshots/01-overview.png)
+  subgraph Server["Python + FastAPI"]
+    Gate["Pydantic schema<br/>size + rate limits"]
+    Flow["CrewAI Flow"]
+    Crew["Workflow-specific<br/>CrewAI specialists"]
+    Review["Editor + deterministic<br/>guardrail checks"]
+    Rewrite["One targeted<br/>copywriter revision"]
+    Result["Final brief + telemetry"]
+    Metrics["Aggregate metrics only<br/>local JSON / encrypted Redis"]
+  end
 
-### 2. Workflow catalog — specialist workflows and handoffs
+  UI -->|"POST workflow"| Gate --> Flow --> Crew
+  Crew <-->|"LLM calls"| Model["CrewAI / LiteLLM<br/>Gemini or configured provider"]
+  Crew --> Review
+  Review -->|"specific issue"| Rewrite --> Result
+  Review -->|"no revision needed"| Result
+  Crew -.->|"real lifecycle + text events"| UI
+  Result -->|"sanitized final output"| UI
+  UI -->|"save privately"| History
+  Result --> Metrics
 
-![Catalog of the five CrewCommerce workflows](docs/screenshots/02-workflows.png)
+  subgraph Digest["Email digest · temporarily disrupted"]
+    Cron["GitHub Actions"] --> Admin["Protected digest endpoint"]
+    Admin --> Email["Fixed-recipient email provider"]
+  end
+  Metrics --> Admin
+```
 
-### 3. Sample scenario — competitor observations ready for review
+The browser stores full run history locally; the server keeps only aggregate telemetry. See the [internal architecture notes](docs/03-architecture.md) for request flow and trust boundaries.
 
-![Competitor brief form prefilled with the earbuds price-war sample](docs/screenshots/03-sample-scenario.png)
+## Screenshots
 
-### 4. Run history — private, browser-local records
+Real local-app screenshots. The sample form was filled in but not submitted; no LLM run was made for these captures. Click an image to view it full size.
 
-![Empty local run history with a clear-history control](docs/screenshots/04-run-history.png)
+| Overview | Workflow catalog |
+|---|---|
+| [![Live overview dashboard](docs/screenshots/01-overview.png)](docs/screenshots/01-overview.png) | [![Available workflows](docs/screenshots/02-workflows.png)](docs/screenshots/02-workflows.png) |
 
-### 5. About and architecture — workflow reasoning and guardrails
+| Sample scenario | Browser-local history |
+|---|---|
+| [![Prefilled competitor brief](docs/screenshots/03-sample-scenario.png)](docs/screenshots/03-sample-scenario.png) | [![Private run history](docs/screenshots/04-run-history.png)](docs/screenshots/04-run-history.png) |
 
-![About and architecture overview with safety controls](docs/screenshots/05-architecture.png)
+## Run locally
 
-## Installation
-
-Requirements: Python 3.10+ (Python 3.11 recommended), Node.js for the JavaScript syntax check, and a provider API key for live workflows.
+Requires Python 3.10+ and an LLM provider key for live runs.
 
 ```bash
 git clone https://github.com/AvniBhardwaj1/crew-commerce-studio.git
@@ -54,78 +88,29 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add your provider key to `.env` as `LLM_API_KEY` and set `LLM_MODEL` to a provider-qualified model supported by CrewAI/LiteLLM. The example defaults to `gemini/gemini-3.5-flash-lite`. Never commit `.env` or paste secret values into issues.
-
-## Usage
-
-Start the local server:
+Add `LLM_API_KEY` to `.env`, then start the app:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The interface and sample scenarios can be explored without a model key, but workflow execution requires a valid `LLM_API_KEY`; without one, the API reports a clear configuration error instead of returning simulated results.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The interface works without a key, but live workflows require one and never return simulated output. Keep `.env` private.
 
-Useful endpoints:
+## Privacy and safeguards
 
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/api/health` | Check application and model-key configuration |
-| `GET` | `/api/workflows` | List workflow and agent catalog |
-| `GET` | `/api/dashboard` | Read live catalog, quota, and benchmark status |
-| `POST` | `/api/runs/stream` | Execute a validated workflow and stream events |
-| `GET` | `/api/digest/status` | Read digest configuration status |
-| `POST` | `/api/admin/send-digest` | Send the protected, fixed-recipient digest |
-
-Interactive API documentation is disabled in production.
-
-## Configuration
-
-Copy `.env.example` to `.env`; keep all secrets server-side. Production additionally requires HTTPS hosting and TLS Redis for shared quota/metrics storage.
-
-| Option | Default | Description |
-|---|---|---|
-| `LLM_API_KEY` | empty | Required provider API key for live workflow runs |
-| `LLM_MODEL` | `gemini/gemini-3.5-flash-lite` | Provider-qualified model identifier |
-| `LLM_BASE_URL` | empty | Optional provider-compatible API base URL |
-| `ENVIRONMENT` | `development` | Use `production` to enable strict deployment requirements |
-| `SITE_URL` | empty | Public application origin used by deployment integrations |
-| `ALLOWED_HOSTS` | empty | Exact host allowlist; required in production |
-| `ALLOWED_ORIGINS` | empty | Exact browser-origin allowlist; required in production |
-| `REDIS_URL` | empty | TLS Redis URL for production quotas and aggregate telemetry |
-| `DATA_ENCRYPTION_KEY` | empty | Fernet key for protected server-side telemetry |
-| `CRON_SECRET` | empty | Bearer secret for the admin digest endpoint |
-| `EMAIL_PROVIDER` | empty | Optional `brevo`, `resend`, or `smtp` delivery |
-| `DIGEST_RECIPIENT_EMAIL` | empty | Server-configured digest recipient; never supplied by visitors |
-
-See `.env.example` for SMTP and optional model-cost settings. Set provider billing limits before sharing a public instance.
-
-## Privacy and safety
-
-- Browser history stores up to 10 runs in that browser profile; it survives refresh on the same profile and can be cleared from the UI. It is not synced across devices and is not encrypted.
-- Server metrics contain only an allowlisted set of aggregate fields, not prompts, product names, or generated text.
-- Global and per-IP run quotas, request-size limits, output-token limits, schema validation, security headers, and protected admin routes are enforced server-side.
-- The digest summarizes aggregate activity and sends only to `DIGEST_RECIPIENT_EMAIL`.
+- Saved prompts and outputs stay in the visitor's browser; server-side metrics exclude run content. Live workflow input is sent to the configured LLM provider.
+- Per-IP and global quotas, plus strict input and output limits, help protect the public demo.
+- Every result is advisory and requires human review.
+- Email delivery is paused while the disrupted cron job is restored.
 
 ## Tests
 
 ```bash
 PYTHON_DOTENV_DISABLED=1 python -m unittest discover -s tests -v
-PYTHON_DOTENV_DISABLED=1 python -m compileall -q main.py engine.py orchestration.py guardrails.py settings.py storage.py security.py email_service.py digest.py markdown_utils.py scripts
-node --check static/app.js
-pip-audit
 ```
 
-Tests use mocked provider/email boundaries and do not read `.env`, contact an LLM, or send email.
+## More details
 
-## Study guide
+The [study guide](docs/README.md) explains the agents. See the [API guide](docs/07-api-and-data.md) and [deployment/security guide](docs/11-security-and-deployment.md) for implementation and production setup.
 
-The [study guide](./docs/README.md) explains the business requirements, architecture, agents, workflows, UI interactions, API/data handling, security, deployment, and presentation narrative.
-
-## Contributing
-
-Pull requests are welcome. For substantial changes, open an issue first to discuss the approach. Run the tests above before submitting and never include real secrets or visitor run data.
-
-## License
-
-MIT. See [LICENSE](./LICENSE).
+Pull requests are welcome. Run the tests above and never include real secrets or visitor run data. Licensed under the [MIT License](LICENSE).

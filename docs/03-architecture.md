@@ -6,19 +6,33 @@ FastAPI serves the browser interface and API. The browser submits validated work
 
 ```mermaid
 flowchart LR
-    Browser[Browser UI + localStorage] -->|same-origin POST| API[FastAPI]
-    API --> Schema[Pydantic validation]
-    Schema --> Limit[Body, IP, hourly, daily limits]
-    Limit --> Flow[CrewAI Flow]
-    Flow -->|sequential Crew stream| Crew[Specialist agents]
-    Crew --> LLM[Configured LLM provider]
-    Crew --> Tools[Scoped local tools]
-    Crew -->|SSE lifecycle + text| Browser
-    Browser -->|full record, local only| Local[Browser localStorage]
-    API -->|allowlisted metrics only| Metrics[Local JSON / TLS Redis + Fernet]
-    Action[GitHub Actions cron] -->|HTTPS + bearer secret| Admin[Protected digest endpoint]
-    Admin --> Metrics
-    Admin --> Email[Brevo / Resend / SMTP]
+    subgraph Browser["Visitor browser"]
+        UI["HTML / CSS / JavaScript UI"]
+        History["localStorage<br/>last 10 runs"]
+    end
+    subgraph Server["Python + FastAPI"]
+        Gate["Pydantic schema<br/>size + rate limits"]
+        Flow["CrewAI Flow"]
+        Crew["Workflow-specific<br/>CrewAI specialists"]
+        Review["Editor + deterministic<br/>guardrail checks"]
+        Rewrite["One targeted<br/>copywriter revision"]
+        Result["Final brief + telemetry"]
+        Metrics["Aggregate metrics only<br/>local JSON / encrypted Redis"]
+    end
+    UI -->|"POST workflow"| Gate --> Flow --> Crew
+    Crew <-->|"LLM calls"| Model["CrewAI / LiteLLM<br/>Gemini or configured provider"]
+    Crew --> Review
+    Review -->|"specific issue"| Rewrite --> Result
+    Review -->|"no revision needed"| Result
+    Crew -.->|"real lifecycle + text events"| UI
+    Result -->|"sanitized final output"| UI
+    UI -->|"save privately"| History
+    Result --> Metrics
+    subgraph Digest["Email digest · temporarily disrupted"]
+        Cron["GitHub Actions"] --> Admin["Protected digest endpoint"]
+        Admin --> Email["Fixed-recipient email provider"]
+    end
+    Metrics --> Admin
 ```
 
 ### Component responsibilities
@@ -55,6 +69,8 @@ The workflow never returns simulated results. A missing key is a clear HTTP 503 
 ## 3. Digest lifecycle
 
 GitHub Actions calls `POST /api/admin/send-digest` over HTTPS with a server-configured bearer secret. The endpoint accepts no recipient field. It claims an IST-day idempotency key in Redis, loads only the previous 24 hours of aggregate metric records, formats a concise digest, and sends to `DIGEST_RECIPIENT_EMAIL`. On delivery failure the claim is released so an operator can retry. A successful send cannot be repeated that IST day.
+
+Email delivery is temporarily paused while the cron job is restored.
 
 The browser can read `/api/digest/status`, which reveals only configuration booleans and an aggregate-only preview, never the configured address.
 
