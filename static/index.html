@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <meta name="description" content="A local-first e-commerce operations studio powered by collaborative AI agent workflows.">
+    <title>CrewCommerce Studio — Commerce, in sync</title>
+    <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="CrewCommerce Studio home" data-testid="brand-home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M7 12.5h18l-1.6 13H8.6L7 12.5Z"/><path d="M11.5 13V9.8a4.5 4.5 0 0 1 9 0V13"/><path d="M12 18.5h8"/></svg>
+          </span>
+          <span class="brand-word">crew<span>commerce</span><small>STUDIO</small></span>
+        </a>
+
+        <div class="workspace-switcher">
+          <span class="workspace-avatar">D</span>
+          <span class="workspace-copy"><strong>CrewCommerce Demo</strong><small>Public workspace</small></span>
+          <span class="chevron" aria-hidden="true">⌄</span>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="primary-nav">
+          <button class="nav-item is-active" data-view-target="overview" data-testid="nav-overview">
+            <span class="nav-icon" aria-hidden="true">◫</span> Overview
+          </button>
+          <button class="nav-item" data-view-target="workflows" data-testid="nav-workflows">
+            <span class="nav-icon" aria-hidden="true">⌘</span> Workflows <span class="nav-count" id="workflow-nav-count">—</span>
+          </button>
+          <button class="nav-item" data-view-target="agents" data-testid="nav-agents">
+            <span class="nav-icon" aria-hidden="true">♧</span> Agent team
+          </button>
+          <button class="nav-item" data-view-target="activity" data-testid="nav-activity">
+            <span class="nav-icon" aria-hidden="true">↗</span> Run history
+          </button>
+        </nav>
+
+        <div class="sidebar-rule"></div>
+        <p class="nav-label">YOUR CREW</p>
+        <div class="mini-team" id="mini-team" aria-label="Crew members"></div>
+        <button class="nav-item about-nav" type="button" aria-label="About & Architecture" data-view-target="about" data-testid="nav-about">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">About &amp; Architecture</span>
+        </button>
+
+        <div class="sidebar-bottom">
+          <div class="mode-card">
+            <span class="mode-dot"></span>
+            <span><strong id="sidebar-mode">LLM key required</strong><small id="sidebar-mode-note">Workflow runs are disabled</small></span>
+            <button class="mode-help" type="button" aria-label="About LLM configuration" title="Workflow runs require LLM_API_KEY in .env.">?</button>
+          </div>
+          <button class="user-profile" type="button" data-testid="profile-menu">
+            <span class="profile-avatar">D</span>
+            <span><strong>Public demo</strong><small>Browser-local session</small></span>
+            <span class="profile-more">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>CrewCommerce Demo</span><span class="crumb-slash">/</span><strong id="current-location">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="system-status"><i></i><span id="health-label">Connecting</span></span>
+            <button class="help-button" id="help-button" type="button" aria-label="Project information" data-testid="help-button">?</button>
+            <span class="top-avatar" aria-label="Public demo">D</span>
+          </div>
+        </header>
+
+        <section class="view-section is-visible" id="view-overview" data-testid="section-overview">
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> <span id="workspace-date">TODAY</span> <span class="eyebrow-dot"></span> <span id="week-number">THIS WEEK</span></p>
+              <h1>Your commerce team,<br><em>in sync.</em></h1>
+              <p class="page-subtitle">Specialist AI workflows, observable handoffs, and locally stored run history.</p>
+            </div>
+            <button class="button button-primary" type="button" data-open-run="product_launch" data-testid="start-workflow">
+              <span class="button-plus">＋</span> Start a workflow <span class="button-arrow">↗</span>
+            </button>
+          </div>
+
+          <div class="demo-banner" role="note" data-testid="llm-configuration-notice">
+            <span class="demo-icon">✳</span>
+            <p><strong id="configuration-title">Checking model configuration.</strong> <span id="configuration-detail">Workflow runs require a server-side LLM_API_KEY. Metrics are limited to live quota and this browser's own run history.</span></p>
+            <button class="text-button" type="button" data-view-target="workflows">Explore workflows <span>→</span></button>
+          </div>
+
+          <section class="metric-grid" aria-label="Live demo metrics" data-testid="metrics-section">
+            <article class="metric-card">
+              <div class="metric-top"><span>YOUR BROWSER RUNS</span><span class="metric-icon icon-lilac">↗</span></div>
+              <div class="metric-value" id="session-run-count">0</div>
+              <p>Stored locally on this device</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>AVAILABLE WORKFLOWS</span><span class="metric-icon icon-sand">⌘</span></div>
+              <div class="metric-value" id="workflow-count">—</div>
+              <p>Configured specialist crews</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>SPECIALIST AGENTS</span><span class="metric-icon icon-mint">✓</span></div>
+              <div class="metric-value" id="agent-count">—</div>
+              <p>Named roles in the crew catalog</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>GLOBAL DAILY RUNS LEFT</span><span class="metric-icon icon-blue">◎</span></div>
+              <div class="metric-value" id="daily-quota-remaining">—</div>
+              <p id="daily-quota-caption">Server-side shared quota</p>
+            </article>
+          </section>
+
+          <div class="dashboard-grid">
+            <section class="panel activity-panel" aria-labelledby="activity-title" data-testid="activity-preview">
+              <div class="panel-heading">
+                <div><p class="eyebrow-small">THIS BROWSER ONLY</p><h2 id="activity-title">Recent live runs</h2></div>
+                <button class="link-button" type="button" data-view-target="activity">View all <span>→</span></button>
+              </div>
+              <div class="dashboard-status-grid">
+                <div><span>MODEL CONFIGURATION</span><strong id="dashboard-model-status">Checking</strong></div>
+                <div><span>LAST RUN</span><strong id="dashboard-last-run">No runs in this browser</strong></div>
+                <div><span>LAST GUARDRAIL CHECK</span><strong id="dashboard-guardrail-status">Not run yet</strong></div>
+                <div><span>GUARDRAIL BENCHMARK</span><strong id="benchmark-status">Checking</strong></div>
+              </div>
+              <div class="recent-runs-list" id="recent-runs-list"></div>
+              <p class="local-storage-note">Prompts and outputs remain in this browser. The server stores only anonymous aggregate telemetry.</p>
+            </section>
+
+            <section class="panel flow-panel" aria-labelledby="flow-title" data-testid="workflow-preview">
+              <div class="panel-heading">
+                <div><p class="eyebrow-small">BUILT FOR THE BUSYWORK</p><h2 id="flow-title">Popular workflows</h2></div>
+                <button class="icon-link" type="button" data-view-target="workflows" aria-label="All workflows">↗</button>
+              </div>
+              <div class="popular-list">
+                <button class="popular-item" data-open-run="product_launch" data-testid="popular-product-launch">
+                  <span class="popular-symbol symbol-violet">✳</span><span class="popular-copy"><strong>Product launch</strong><small>Research · Copy · Review</small></span><span class="popular-arrow">↗</span>
+                </button>
+                <button class="popular-item" data-open-run="pricing" data-testid="popular-pricing">
+                  <span class="popular-symbol symbol-amber">⌁</span><span class="popular-copy"><strong>Pricing review</strong><small>Market fit · Margin · Risk</small></span><span class="popular-arrow">↗</span>
+                </button>
+                <button class="popular-item" data-open-run="reviews" data-testid="popular-reviews">
+                  <span class="popular-symbol symbol-rose">♡</span><span class="popular-copy"><strong>Review analysis</strong><small>Sentiment · Themes · Actions</small></span><span class="popular-arrow">↗</span>
+                </button>
+                <button class="popular-item" data-open-run="marketing" data-testid="popular-marketing">
+                  <span class="popular-symbol symbol-green">◉</span><span class="popular-copy"><strong>Campaign planner</strong><small>Brief · Channels · Brand check</small></span><span class="popular-arrow">↗</span>
+                </button>
+              </div>
+              <button class="all-workflows" type="button" data-view-target="workflows">See all <span id="all-workflows-count">workflows</span> <span>→</span></button>
+            </section>
+          </div>
+
+          <section class="panel team-panel" aria-labelledby="team-title" data-testid="team-preview">
+            <div class="panel-heading">
+              <div><p class="eyebrow-small">A SPECIALIST FOR EVERY STEP</p><h2 id="team-title">Meet your agent team</h2></div>
+              <button class="link-button" type="button" data-view-target="agents">All agents <span>→</span></button>
+            </div>
+            <div class="agent-strip" id="agent-strip"></div>
+          </section>
+
+          <footer class="page-footer"><span>BUILT FOR THOUGHTFUL COMMERCE</span><span>Local-first · Human-approved · CrewAI-ready</span></footer>
+        </section>
+
+        <section class="view-section" id="view-workflows" data-testid="section-workflows" hidden>
+          <div class="page-intro compact-intro">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> THE WORK, SHARED</p><h1>Choose your next<br><em>good handoff.</em></h1><p class="page-subtitle">Small specialist crews for the moving parts of commerce.</p></div>
+            <button class="button button-primary" type="button" data-open-run="product_launch"><span class="button-plus">＋</span> Start a workflow <span class="button-arrow">↗</span></button>
+          </div>
+          <div class="workflow-catalog" id="workflow-catalog"></div>
+          <footer class="page-footer"><span>ALL WORKFLOWS RUN SEQUENTIALLY</span><span>Every result is a draft for human review.</span></footer>
+        </section>
+
+        <section class="view-section" id="view-agents" data-testid="section-agents" hidden>
+          <div class="page-intro compact-intro">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> GOOD WORK IS A TEAM SPORT</p><h1>Specialists, not<br><em>one-size-fits-all.</em></h1><p class="page-subtitle">Each role has a clear job, a narrow focus, and a handoff to the next expert.</p></div>
+          </div>
+          <div class="agent-catalog" id="agent-catalog"></div>
+          <div class="crew-note"><span>✳</span><p><strong>No agent works alone.</strong> Workflows pass outputs from one specialist to the next, so the final result has both a point of view and a second set of eyes.</p></div>
+          <footer class="page-footer"><span>THE CREW IS CONFIGURED FOR YOUR TASK</span><span>Workflow runs require CrewAI and a configured LLM key</span></footer>
+        </section>
+
+        <section class="view-section" id="view-activity" data-testid="section-activity" hidden>
+          <div class="page-intro compact-intro">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> A CLEAR PAPER TRAIL</p><h1>Work, with a<br><em>before and after.</em></h1><p class="page-subtitle">Your runs survive refresh on this browser and are never shared with other visitors.</p></div>
+            <button class="button button-primary" type="button" data-open-run="product_launch"><span class="button-plus">＋</span> Start a workflow <span class="button-arrow">↗</span></button>
+          </div>
+          <section class="panel history-panel" aria-labelledby="history-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow-small">LATEST HANDOFFS</p><h2 id="history-title">Run history</h2></div>
+              <div class="history-actions"><span class="history-count" id="history-count">0 runs</span><button class="text-button" type="button" id="clear-history" data-testid="clear-history">Clear history</button></div>
+            </div>
+            <div id="history-table"></div>
+          </section>
+          <footer class="page-footer"><span>LOCAL RUN HISTORY</span><span>Stored locally in this browser · never shared with other visitors</span></footer>
+        </section>
+
+        <section class="view-section" id="view-about" data-testid="section-about" hidden>
+          <div class="page-intro compact-intro">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> BUILT WITH INTENTION</p>
+              <h1>A crew designed<br><em>to work together.</em></h1>
+              <p class="page-subtitle">A recruiter-friendly look at the people, principles, and safeguards behind this live demo.</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <article class="panel about-card owner-card" data-testid="about-owner">
+              <p class="eyebrow-small">BUILDER / OWNER</p>
+              <h2>Avni Bhardwaj</h2>
+              <p>Builder of CrewCommerce Studio, a practical demonstration of human-guided multi-agent commerce workflows.</p>
+              <div class="owner-links" aria-label="Owner links">
+                <a href="https://github.com/AvniBhardwaj1" target="_blank" rel="noopener noreferrer" data-testid="owner-github">GitHub <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+
+            <article class="panel about-card" data-testid="about-architecture">
+              <p class="eyebrow-small">THOUGHT PROCESS &amp; ARCHITECTURE</p>
+              <h2>Focused roles. Visible handoffs.</h2>
+              <ul class="about-list">
+                <li><strong>Sequential crew:</strong> specialist agents pass task-specific findings to the next role.</li>
+                <li><strong>Evidence first:</strong> agents work from submitted facts and label unknowns instead of pretending to browse.</li>
+                <li><strong>Advisory by design:</strong> drafts need a human decision; the app never changes prices or publishes campaigns.</li>
+                <li><strong>Morning digest:</strong> a protected scheduled job emails aggregate counts and telemetry, never visitor content.</li>
+              </ul>
+            </article>
+
+            <article class="panel about-card" data-testid="about-security">
+              <p class="eyebrow-small">SECURITY &amp; GUARDRAILS BUILT IN</p>
+              <h2>Designed for a public demo.</h2>
+              <ul class="about-list">
+                <li>Provider, mail, encryption, and cron credentials stay server-side.</li>
+                <li>Workflow runs have per-IP and global hourly/daily caps.</li>
+                <li>Requests use strict schemas and size limits; rendered agent Markdown is sanitized.</li>
+                <li>Prompts and outputs are saved only in this browser; the server stores content-free aggregate metrics.</li>
+                <li>The digest endpoint is bearer-protected and cannot accept a recipient address.</li>
+              </ul>
+            </article>
+
+            <article class="panel about-card digest-preview" data-testid="digest-preview">
+              <div class="digest-heading">
+                <div><p class="eyebrow-small">READ-ONLY EMAIL DIGEST PREVIEW</p><h2>Morning insights</h2></div>
+                <span class="digest-status" id="digest-status-badge" role="status">Checking setup</span>
+              </div>
+              <p class="digest-schedule" id="digest-schedule">Daily at 8:30 AM IST</p>
+              <ul class="about-list digest-bullets" id="digest-preview-list">
+                <li>Recent workflow insights and evidence checks</li>
+                <li>Recipient is configured privately on the server</li>
+              </ul>
+              <p class="digest-note" id="digest-note">This preview never accepts an email address or sends mail from the browser.</p>
+            </article>
+          </div>
+          <footer class="page-footer"><span>CREWCOMMERCE STUDIO</span><span>Sequential agents · Evidence-led · Human-in-the-loop</span></footer>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="run-dialog" id="run-dialog" aria-labelledby="run-dialog-title" data-testid="workflow-dialog">
+      <form class="dialog-frame" id="workflow-form">
+        <div class="dialog-top">
+          <div><p class="eyebrow-small">LET'S GET SOMETHING MOVING</p><h2 id="run-dialog-title">Start a workflow</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <label class="field-label" for="workflow-select">Pick a crew workflow</label>
+        <select id="workflow-select" name="workflow" data-testid="workflow-select"></select>
+        <div class="scenario-picker" aria-label="Sample scenarios">
+          <p class="eyebrow-small">QUICK SAMPLE SCENARIOS</p>
+          <div class="scenario-buttons">
+            <button type="button" class="scenario-button" data-scenario="earbuds" data-testid="scenario-earbuds">Earbuds price war</button>
+            <button type="button" class="scenario-button" data-scenario="chair" data-testid="scenario-chair">Ergonomic chair · sparse input</button>
+            <button type="button" class="scenario-button" data-scenario="saas" data-testid="scenario-saas">SaaS compliance trap</button>
+          </div>
+        </div>
+        <div class="form-fields" id="form-fields"></div>
+        <div class="form-disclaimer"><span>ⓘ</span><p>Runs require a configured LLM_API_KEY and return advisory drafts. No prices are changed, pages are scraped, or campaigns published.</p></div>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Not yet</button><button class="button button-primary" type="submit" id="run-submit" data-testid="run-submit">Run this crew <span class="button-arrow">↗</span></button></div>
+      </form>
+    </dialog>
+
+    <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title" data-testid="workflow-result">
+      <div class="result-frame">
+        <div class="dialog-top">
+          <div><p class="eyebrow-small" id="result-kicker">CREW HANDOFF</p><h2 id="result-title">Workflow complete</h2></div>
+          <button class="dialog-close" type="button" data-close-result aria-label="Close results">×</button>
+        </div>
+        <div class="result-meta" id="result-meta"></div>
+        <section class="run-telemetry" id="run-telemetry" aria-label="Run telemetry"></section>
+        <div class="result-output-list" id="result-output-list" aria-live="polite"></div>
+        <div class="result-footer">
+          <span><i class="approval-dot"></i> Human review recommended before use</span>
+          <div class="result-actions">
+            <button class="button button-quiet" type="button" id="copy-markdown" data-testid="copy-markdown">Copy Markdown</button>
+            <button class="button button-quiet" type="button" id="download-brief" data-testid="download-brief">Download brief</button>
+            <button class="button button-primary" type="button" data-close-result>Done <span>✓</span></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="orchestration-dialog" id="orchestration-dialog" aria-labelledby="orchestration-title" data-testid="orchestration-dialog">
+      <div class="orchestration-frame">
+        <div class="dialog-top">
+          <div><p class="eyebrow-small">LIVE CREWAI EVENTS</p><h2 id="orchestration-title">Preparing workflow</h2></div>
+          <div class="orchestration-top-actions">
+            <span class="elapsed-badge" id="elapsed-time" aria-live="off">0.0s</span>
+            <button class="dialog-close" type="button" id="close-orchestration" aria-label="Close workflow status" data-testid="close-orchestration">×</button>
+          </div>
+        </div>
+        <p class="orchestration-subtitle" id="orchestration-summary">Waiting for the backend to validate this run.</p>
+        <div class="pipeline-scroll">
+          <div class="orchestration-pipeline" id="orchestration-pipeline" aria-label="Live workflow stages">
+            <div class="pipeline-gate" id="pipeline-gate" data-state="queued">
+              <span class="pipeline-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8.3-8 10-4.5-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+              </span>
+              <span class="pipeline-copy"><strong>Input &amp; guardrail gate</strong><small id="pipeline-gate-status">Queued</small></span>
+            </div>
+            <span class="pipeline-connector gate-connector" id="gate-connector" aria-hidden="true"></span>
+            <div class="pipeline-agent-list" id="pipeline-agent-list"></div>
+            <svg class="revision-loop" id="revision-loop" viewBox="0 0 180 52" role="img" aria-label="One targeted revision pass to the copywriter">
+              <path d="M168 10C168 40 22 42 16 15" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>
+              <path d="m10 20 6-7 6 7" fill="none" stroke="currentColor" stroke-width="2"/>
+              <text x="54" y="46">Revision pass</text>
+            </svg>
+          </div>
+        </div>
+        <section class="agent-inspection" id="agent-inspection" aria-live="polite">
+          <div class="inspection-heading"><strong id="inspection-title">Select an agent stage</strong><span id="inspection-meta">Live output appears as events arrive.</span></div>
+          <pre id="inspection-output"></pre>
+        </section>
+        <section class="live-feed-panel" aria-label="Live activity feed">
+          <div class="live-feed-heading"><strong>LIVE ACTIVITY</strong><span id="stream-state">Connecting</span></div>
+          <ol class="live-feed" id="live-feed" role="log" aria-live="polite" aria-relevant="additions"></ol>
+        </section>
+        <div class="orchestration-footer">
+          <p id="orchestration-privacy">Agent output streams to this browser and is stored only in this browser after completion.</p>
+          <div><button class="button button-quiet" type="button" id="cancel-run" data-testid="cancel-run">Cancel run</button><button class="button button-primary" type="button" id="view-final-brief" data-testid="view-final-brief" disabled>View final brief</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
