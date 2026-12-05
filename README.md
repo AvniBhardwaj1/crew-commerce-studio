@@ -17,6 +17,40 @@ CrewCommerce Studio is a human-in-the-loop e-commerce operations workbench where
 
 Agents do not browse or verify live pages. Results are advisory: the application does not connect to a store, change prices, or publish campaigns.
 
+## Demo walkthrough
+
+These screenshots were captured from the running local app. The sample scenario is filled in but was not submitted; no LLM run was made during capture.
+
+<details>
+<summary>1. Overview dashboard — live counts, quota, and guardrail status</summary>
+<br>
+<img src="docs/screenshots/01-overview.png" alt="CrewCommerce Studio overview dashboard" width="100%">
+</details>
+
+<details>
+<summary>2. Workflow catalog — specialist workflows and handoffs</summary>
+<br>
+<img src="docs/screenshots/02-workflows.png" alt="Catalog of the five CrewCommerce workflows" width="100%">
+</details>
+
+<details>
+<summary>3. Sample scenario — competitor observations ready for review</summary>
+<br>
+<img src="docs/screenshots/03-sample-scenario.png" alt="Competitor brief form prefilled with the earbuds price-war sample" width="100%">
+</details>
+
+<details>
+<summary>4. Run history — private, browser-local records</summary>
+<br>
+<img src="docs/screenshots/04-run-history.png" alt="Empty local run history with a clear-history control" width="100%">
+</details>
+
+<details>
+<summary>5. About and architecture — workflow reasoning and guardrails</summary>
+<br>
+<img src="docs/screenshots/05-architecture.png" alt="About and architecture overview with safety controls" width="100%">
+</details>
+
 ## Installation
 
 Requirements: Python 3.10+ (Python 3.11 recommended), Node.js for the JavaScript syntax check, and a provider API key for live workflows.
