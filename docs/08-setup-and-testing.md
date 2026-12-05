@@ -49,6 +49,21 @@ python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().
 
 Production disables `/docs`, `/redoc`, and OpenAPI. It enforces HTTPS, exact hosts/origins, security headers, encrypted aggregate telemetry, and shared Redis quotas. Set a hard monthly model-provider spending limit before making the URL public. Check current free-tier terms for the LLM and Redis services; do not assume their quotas stay constant.
 
+### Render + Upstash deployment
+
+The repository includes a Render Blueprint in `render.yaml` for the Python web service. It pins Python 3.11, installs `requirements.txt`, binds Uvicorn to Render's `$PORT`, and uses `/api/health` for the health check. The Blueprint selects Render's Free plan; Render currently documents that free web services sleep after 15 minutes without traffic, take about a minute to wake, and have an ephemeral filesystem. The app stores production metrics in Redis, not local disk, but the cold start makes this suitable for a public portfolio demo rather than a latency-sensitive production service.
+
+1. Create a TLS-enabled Redis database with a provider such as Upstash. Copy its `rediss://` connection URL.
+2. In Render, create a new Blueprint from this repository's `main` branch and review `render.yaml`. The service's public URL is used for all three origin settings below.
+3. Set the prompted `LLM_API_KEY` as a server-side secret. Never put it in this repository or the browser.
+4. Set `SITE_URL` to the exact HTTPS origin Render assigns, `ALLOWED_HOSTS` to its hostname only, and `ALLOWED_ORIGINS` to that same HTTPS origin.
+5. Set `REDIS_URL` to the TLS connection URL. Render generates `DATA_ENCRYPTION_KEY` and `CRON_SECRET` as Blueprint secrets.
+6. Confirm from Render's current proxy documentation or a trusted deployment check that its edge overwrites both `X-Forwarded-For` and `X-Forwarded-Proto`; only then set `TRUST_PROXY_HEADERS=true`. Production startup deliberately fails until this and all required settings are valid.
+7. Leave email variables and the scheduled digest unconfigured while email delivery is paused. Configure a verified sender and fixed recipient only when ready to resume it.
+8. Deploy, then verify `https://<assigned-host>/api/health` returns `status: "ok"` and test a real run with a small prompt. A configured key alone does not prove provider connectivity.
+
+Render's Free plan and the selected Redis/LLM free tiers have limits and may change. Check current provider terms and configure a hard Gemini spending limit before sharing the URL. See [Render's free-service limitations](https://render.com/docs/free) and [Upstash Redis setup](https://upstash.com/docs/redis/overall/getstarted).
+
 ## 3. Configure morning email
 
 Select one provider:

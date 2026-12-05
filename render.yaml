@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: crew-commerce-studio
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ENVIRONMENT
+        value: production
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini/gemini-3.5-flash-lite
+      - key: SITE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: TRUST_PROXY_HEADERS
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
