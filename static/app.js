@@ -90,6 +90,74 @@ function showToast(message, isError = false) {
   state.toastTimer = window.setTimeout(() => toast.remove(), 4800);
 }
 
+function closePopovers(restoreFocus = false) {
+  for (const [triggerId, panelId] of [
+    ["workspace-switcher", "workspace-popover"],
+    ["profile-menu", "profile-popover"],
+  ]) {
+    const trigger = byId(triggerId);
+    const panel = byId(panelId);
+    const wasOpen = !panel.hidden;
+    panel.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus && wasOpen) trigger.focus();
+  }
+}
+
+function togglePopover(triggerId, panelId) {
+  const trigger = byId(triggerId);
+  const panel = byId(panelId);
+  if (!panel.hidden) {
+    closePopovers();
+    return;
+  }
+  closePopovers();
+  panel.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+}
+
+function openInfoDialog(type) {
+  const content = type === "configuration"
+    ? {
+      eyebrow: "MODEL CONFIGURATION",
+      title: "Enable live workflow runs",
+      description: "Set LLM_API_KEY in the server environment and restart the app. The key is never entered into or exposed by this browser.",
+      points: [
+        state.llmConfigured === true
+          ? "The server reports a key is present; provider connectivity is confirmed only by a real run."
+          : state.llmConfigured === false
+            ? "No server-side key is detected, so live workflows are disabled."
+            : "The app has not confirmed model configuration yet.",
+        "No mocked or simulated workflow results are returned.",
+        "The agents work from submitted facts and do not browse live sites.",
+      ],
+    }
+    : {
+      eyebrow: "PROJECT GUIDE",
+      title: "How to use this demo",
+      description: "Choose a workflow, try a sample scenario, and inspect the real agent handoffs before reviewing the final advisory brief.",
+      points: [
+        state.llmConfigured === true
+          ? "CrewAI is configured; provider connectivity is confirmed only when a live run completes."
+          : "Live runs are currently disabled until a server-side LLM key is available.",
+        "Your saved runs stay in this browser profile and can be cleared from the session menu.",
+        "Agents do not scrape websites, change prices, or publish campaigns.",
+      ],
+    };
+  byId("info-dialog-eyebrow").textContent = content.eyebrow;
+  byId("info-dialog-title").textContent = content.title;
+  byId("info-dialog-description").textContent = content.description;
+  const list = byId("info-dialog-list");
+  list.replaceChildren(...content.points.map((point) => {
+    const item = document.createElement("li");
+    item.textContent = point;
+    return item;
+  }));
+  const dialog = byId("info-dialog");
+  if (dialog.open) dialog.close();
+  dialog.showModal();
+}
+
 function readLocalRuns() {
   const saved = window.localStorage.getItem(HISTORY_KEY);
   if (!saved) return [];
@@ -125,6 +193,7 @@ function saveLocalRun(record) {
 }
 
 function setView(view) {
+  closePopovers();
   const titles = {
     overview: "Overview",
     workflows: "Workflows",
@@ -142,6 +211,18 @@ function setView(view) {
   });
   byId("current-location").textContent = titles[view] || "Overview";
   if (view === "activity") renderLocalHistory();
+}
+
+function clearLocalHistory() {
+  try {
+    window.localStorage.removeItem(HISTORY_KEY);
+    state.localRuns = [];
+    renderLocalHistory();
+    closePopovers();
+    showToast("This browser's run history has been cleared.");
+  } catch {
+    showToast("This browser could not clear its local history.", true);
+  }
 }
 
 function renderAgents() {
@@ -238,6 +319,8 @@ function renderLocalHistory() {
   renderHistory(state.localRuns);
   renderRecentRuns();
   byId("session-run-count").textContent = String(state.localRuns.length);
+  byId("workspace-run-count").textContent = `${state.localRuns.length} saved ${state.localRuns.length === 1 ? "run" : "runs"} here`;
+  byId("profile-run-count").textContent = `${state.localRuns.length} saved ${state.localRuns.length === 1 ? "run" : "runs"} in this browser`;
   const latest = state.localRuns[0];
   if (!latest) {
     byId("dashboard-last-run").textContent = "No runs in this browser";
@@ -893,6 +976,18 @@ async function loadDigestStatus() {
 }
 
 document.addEventListener("click", (event) => {
+  if (!event.target.closest(".workspace-menu-wrap, .profile-menu-wrap")) closePopovers();
+  if (event.target.closest("#workspace-switcher")) togglePopover("workspace-switcher", "workspace-popover");
+  if (event.target.closest("#profile-menu")) togglePopover("profile-menu", "profile-popover");
+  const infoButton = event.target.closest("[data-info-dialog]");
+  if (infoButton) openInfoDialog(infoButton.dataset.infoDialog);
+  const infoViewButton = event.target.closest("[data-dialog-view]");
+  if (infoViewButton) {
+    byId("info-dialog").close();
+    setView(infoViewButton.dataset.dialogView);
+  }
+  if (event.target.closest("[data-close-info]")) byId("info-dialog").close();
+  if (event.target.closest("[data-action='clear-local-history']")) clearLocalHistory();
   const viewButton = event.target.closest("[data-view-target]");
   if (viewButton) setView(viewButton.dataset.viewTarget);
   const openButton = event.target.closest("[data-open-run]");
@@ -913,6 +1008,19 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("[data-pipeline-agent]")) {
     renderAgentInspection(event.target.closest("[data-pipeline-agent]").dataset.pipelineAgent);
   }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const hasOpenPopover = ["workspace-popover", "profile-popover"]
+    .some((id) => !byId(id).hidden);
+  if (!hasOpenPopover) return;
+  event.preventDefault();
+  closePopovers(true);
+});
+
+byId("info-dialog").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
 });
 
 byId("workflow-select").addEventListener("change", (event) => renderFormFields(event.target.value));
@@ -960,18 +1068,6 @@ byId("view-final-brief").addEventListener("click", () => {
 });
 byId("copy-markdown").addEventListener("click", () => exportRecord(state.latestRecord));
 byId("download-brief").addEventListener("click", () => exportRecord(state.latestRecord, true));
-byId("clear-history").addEventListener("click", () => {
-  try {
-    window.localStorage.removeItem(HISTORY_KEY);
-    state.localRuns = [];
-    renderLocalHistory();
-    showToast("This browser's run history has been cleared.");
-  } catch {
-    showToast("This browser could not clear its local history.", true);
-  }
-});
-byId("help-button").addEventListener("click", () => {
-  showToast("Run prompts and outputs stay in this browser. The server stores only anonymous, content-free run metrics.");
-});
+byId("clear-history").addEventListener("click", clearLocalHistory);
 loadLocalRuns();
 loadDashboard();

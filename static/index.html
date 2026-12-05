@@ -19,10 +19,20 @@
           <span class="brand-word">crew<span>commerce</span><small>STUDIO</small></span>
         </a>
 
-        <div class="workspace-switcher">
-          <span class="workspace-avatar">D</span>
-          <span class="workspace-copy"><strong>CrewCommerce Demo</strong><small>Public workspace</small></span>
-          <span class="chevron" aria-hidden="true">⌄</span>
+        <div class="workspace-menu-wrap">
+          <button class="workspace-switcher" id="workspace-switcher" type="button" aria-expanded="false" aria-controls="workspace-popover" data-testid="workspace-switcher">
+            <span class="workspace-avatar" aria-hidden="true">D</span>
+            <span class="workspace-copy"><strong>CrewCommerce Demo</strong><small>Public workspace</small></span>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="sidebar-popover workspace-popover" id="workspace-popover" role="region" aria-label="Public workspace details" hidden>
+            <p class="popover-eyebrow">PUBLIC WORKSPACE</p>
+            <strong>CrewCommerce Demo</strong>
+            <p class="popover-description">One demo workspace, no sign-in. Your saved runs stay in this browser.</p>
+            <p class="popover-count" id="workspace-run-count" aria-live="polite">0 saved runs here</p>
+            <button class="popover-action" type="button" data-view-target="activity" data-testid="workspace-history">View run history <span aria-hidden="true">→</span></button>
+            <button class="popover-action" type="button" data-view-target="about" data-testid="workspace-about">About this demo <span aria-hidden="true">→</span></button>
+          </div>
         </div>
 
         <p class="nav-label">WORKSPACE</p>
@@ -52,13 +62,22 @@
           <div class="mode-card">
             <span class="mode-dot"></span>
             <span><strong id="sidebar-mode">LLM key required</strong><small id="sidebar-mode-note">Workflow runs are disabled</small></span>
-            <button class="mode-help" type="button" aria-label="About LLM configuration" title="Workflow runs require LLM_API_KEY in .env.">?</button>
+            <button class="mode-help" type="button" aria-label="About LLM configuration" aria-controls="info-dialog" data-info-dialog="configuration" data-testid="mode-help">?</button>
           </div>
-          <button class="user-profile" type="button" data-testid="profile-menu">
-            <span class="profile-avatar">D</span>
-            <span><strong>Public demo</strong><small>Browser-local session</small></span>
-            <span class="profile-more">···</span>
-          </button>
+          <div class="profile-menu-wrap">
+            <button class="user-profile" id="profile-menu" type="button" aria-label="Browser-local session actions" aria-expanded="false" aria-controls="profile-popover" data-testid="profile-menu">
+              <span class="profile-avatar" aria-hidden="true">D</span>
+              <span><strong>Public demo</strong><small>Browser-local session</small></span>
+              <span class="profile-more" aria-hidden="true">···</span>
+            </button>
+            <div class="sidebar-popover profile-popover" id="profile-popover" role="region" aria-label="Browser session actions" hidden>
+              <p class="popover-eyebrow">BROWSER-LOCAL SESSION</p>
+              <p class="popover-count" id="profile-run-count" aria-live="polite">0 saved runs in this browser</p>
+              <button class="popover-action" type="button" data-view-target="activity" data-testid="profile-history">Open run history <span aria-hidden="true">→</span></button>
+              <button class="popover-action" type="button" data-action="clear-local-history" data-testid="profile-clear-history">Clear this browser's history</button>
+              <button class="popover-action" type="button" data-view-target="about" data-testid="profile-about">About &amp; privacy <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
         </div>
       </aside>
 
@@ -67,7 +86,7 @@
           <div class="breadcrumbs"><span>CrewCommerce Demo</span><span class="crumb-slash">/</span><strong id="current-location">Overview</strong></div>
           <div class="topbar-actions">
             <span class="system-status"><i></i><span id="health-label">Connecting</span></span>
-            <button class="help-button" id="help-button" type="button" aria-label="Project information" data-testid="help-button">?</button>
+            <button class="help-button" id="help-button" type="button" aria-label="Project information" aria-controls="info-dialog" data-info-dialog="project" data-testid="help-button">?</button>
             <span class="top-avatar" aria-label="Public demo">D</span>
           </div>
         </header>
@@ -336,6 +355,21 @@
         <div class="orchestration-footer">
           <p id="orchestration-privacy">Agent output streams to this browser and is stored only in this browser after completion.</p>
           <div><button class="button button-quiet" type="button" id="cancel-run" data-testid="cancel-run">Cancel run</button><button class="button button-primary" type="button" id="view-final-brief" data-testid="view-final-brief" disabled>View final brief</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-dialog-title" data-testid="info-dialog">
+      <div class="info-frame">
+        <div class="dialog-top">
+          <div><p class="eyebrow-small" id="info-dialog-eyebrow">PROJECT GUIDE</p><h2 id="info-dialog-title">How to use this demo</h2></div>
+          <button class="dialog-close" type="button" data-close-info aria-label="Close information" data-testid="info-close">×</button>
+        </div>
+        <p class="info-description" id="info-dialog-description"></p>
+        <ul class="info-list" id="info-dialog-list"></ul>
+        <div class="info-actions">
+          <button class="button button-quiet" type="button" data-dialog-view="activity" data-testid="info-history">View run history</button>
+          <button class="button button-primary" type="button" data-dialog-view="about" data-testid="info-about">About &amp; Architecture <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </dialog>
