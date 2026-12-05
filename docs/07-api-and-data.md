@@ -94,7 +94,7 @@ Once an SSE response starts, provider/workflow failures are sent as a generic `r
 
 - The browser stores up to 10 completed run records in `localStorage`, including the submitted prompt and generated output.
 - History survives refresh on the same browser profile/device. It does not sync to another device or another visitor's browser.
-- The Run history view includes **Clear history**. Clear it before leaving a shared device; local storage is not an account or security boundary between people using the same browser profile.
+- The Overview and Run history views include **Clear history**. Clear it before leaving a shared device; local storage is not an account or security boundary between people using the same browser profile.
 - `localStorage` is origin-scoped and accessible to JavaScript running on this site; it is not encrypted or suitable for sensitive customer data.
 
 ### Server metrics

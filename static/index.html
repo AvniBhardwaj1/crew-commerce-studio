@@ -111,9 +111,9 @@
 
           <section class="metric-grid" aria-label="Live demo metrics" data-testid="metrics-section">
             <article class="metric-card">
-              <div class="metric-top"><span>YOUR BROWSER RUNS</span><span class="metric-icon icon-lilac">↗</span></div>
+              <div class="metric-top"><span>SAVED RUNS IN THIS BROWSER</span><span class="metric-icon icon-lilac">↗</span></div>
               <div class="metric-value" id="session-run-count">0</div>
-              <p>Stored locally on this device</p>
+              <p>Latest 10 completed runs · local only</p>
             </article>
             <article class="metric-card">
               <div class="metric-top"><span>AVAILABLE WORKFLOWS</span><span class="metric-icon icon-sand">⌘</span></div>
@@ -145,7 +145,10 @@
                 <div><span>GUARDRAIL BENCHMARK</span><strong id="benchmark-status">Checking</strong></div>
               </div>
               <div class="recent-runs-list" id="recent-runs-list"></div>
-              <p class="local-storage-note">Prompts and outputs remain in this browser. The server stores only anonymous aggregate telemetry.</p>
+              <p class="local-storage-note">
+                <span>Stored locally in your browser</span><span aria-hidden="true">·</span>
+                <button class="local-history-clear" type="button" data-action="clear-local-history" data-testid="overview-clear-history">Clear history</button>
+              </p>
             </section>
 
             <section class="panel flow-panel" aria-labelledby="flow-title" data-testid="workflow-preview">
